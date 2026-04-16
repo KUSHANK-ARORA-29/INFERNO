@@ -1,10 +1,10 @@
 import os
-import google.generativeai as genai
+from google import genai
 
 class InfernoBrain:
     def __init__(self, api_key):
-        genai.configure(api_key=api_key)
-        self.model = genai.GenerativeModel('gemini-2.0-flash')
+        self.client = genai.Client(api_key=api_key)
+        self.model_id = 'gemini-2.0-flash'
         self.system_prompt = """
 You are Inferno, a personal AI assistant. 
 Respond ONLY in structured JSON.
@@ -35,5 +35,12 @@ INSTRUCTION: Decide mode and return JSON."""
 
     def decide(self, user_input, memory, history=None):
         prompt = self._build_prompt(user_input, memory, history)
-        response = self.model.generate_content(prompt)
+        # Use native JSON enforcement
+        response = self.client.models.generate_content(
+            model=self.model_id,
+            contents=prompt,
+            config={
+                'response_mime_type': 'application/json',
+            }
+        )
         return response.text
