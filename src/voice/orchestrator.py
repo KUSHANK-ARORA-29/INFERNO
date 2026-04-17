@@ -6,14 +6,16 @@ from src.voice.listener import VoiceListener
 from src.voice.transcriber import Transcriber
 from src.voice.synthesizer import SpeechSynthesizer
 from src.voice.audio_io import AudioIO
-
 class VoiceOrchestrator:
-    def __init__(self, api_key, tts_model):
+    def __init__(self, api_key, tts_model, on_detect_callback=None, input_device_index=None):
         self.core = InfernoOrchestrator(api_key)
         self.listener = VoiceListener()
         self.transcriber = Transcriber()
         self.synth = SpeechSynthesizer(tts_model)
-        self.audio = AudioIO()
+        self.audio = AudioIO(input_device_index=input_device_index)
+        self.is_running = True
+        self.on_detect_callback = on_detect_callback
+
         self.is_running = True
 
     def run(self):
@@ -26,6 +28,8 @@ class VoiceOrchestrator:
                 audio_data = np.frombuffer(data, dtype=np.int16)
                 
                 if self.listener.detect(audio_data):
+                    if self.on_detect_callback:
+                        self.on_detect_callback("Inferno Listening...")
                     print("Wake word detected! Listening...")
                     # Capture a fixed segment for now (Phase 1)
                     captured_audio = self._capture_segment(stream)
@@ -38,7 +42,7 @@ class VoiceOrchestrator:
                         
                         audio_response = self.synth.speak(response)
                         if audio_response:
-                            self.audio.play_audio(audio_response)
+                            self.audio.play_audio(audio_response, rate=22050)
             except Exception as e:
                 print(f"Error in loop: {e}")
 

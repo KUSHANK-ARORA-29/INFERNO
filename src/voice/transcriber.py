@@ -4,7 +4,14 @@ import numpy as np
 class Transcriber:
     def __init__(self, model_size="base"):
         # Use CPU by default for portability. int8 quantization for speed.
-        self.model = WhisperModel(model_size, device="cpu", compute_type="int8")
+        # Point to the local models directory
+        self.model = WhisperModel(
+            model_size, 
+            device="cpu", 
+            compute_type="int8",
+            download_root="models/whisper-base",
+            local_files_only=True
+        )
 
     def transcribe(self, audio_data):
         # audio_data should be a float32 numpy array

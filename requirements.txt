@@ -6,3 +6,7 @@ faster-whisper
 piper-tts
 PyAudio
 webrtcvad-wheels
+pystray
+Pillow
+winshell
+pywin32
